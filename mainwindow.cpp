@@ -7,6 +7,7 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QTextStream>
+#include <QCloseEvent>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -19,10 +20,20 @@ MainWindow::MainWindow(QWidget *parent)
 
     QMenu *fileMenu = menuBar()->addMenu(tr("&File"));
     
+    QAction *newAct = new QAction(tr("&New"), this);
+    newAct->setShortcuts(QKeySequence::New);
+    connect(newAct, &QAction::triggered, this, &MainWindow::newDocument);
+    fileMenu->addAction(newAct);
+
     QAction *openAct = new QAction(tr("&Open..."), this);
     openAct->setShortcuts(QKeySequence::Open);
     connect(openAct, &QAction::triggered, this, &MainWindow::open);
     fileMenu->addAction(openAct);
+
+    QAction *saveAct = new QAction(tr("&Save"), this);
+    saveAct->setShortcuts(QKeySequence::Save);
+    connect(saveAct, &QAction::triggered, this, &MainWindow::save);
+    fileMenu->addAction(saveAct);
 
     QAction *saveAsAct = new QAction(tr("Save &As..."), this);
     saveAsAct->setShortcuts(QKeySequence::SaveAs);
@@ -46,22 +57,51 @@ MainWindow::~MainWindow()
 {
 }
 
+void MainWindow::closeEvent(QCloseEvent *event)
+{
+    if (maybeSave()) {
+        event->accept();
+    } else {
+        event->ignore();
+    }
+}
+
+void MainWindow::newDocument()
+{
+    if (maybeSave()) {
+        textEdit->clear();
+        currentFile.clear();
+        setWindowTitle(tr("Untitled - Text Editor"));
+    }
+}
+
 void MainWindow::open()
 {
-    QString fileName = QFileDialog::getOpenFileName(this);
-    if (!fileName.isEmpty()) {
-        QFile file(fileName);
-        if (!file.open(QFile::ReadOnly | QFile::Text)) {
-            QMessageBox::warning(this, tr("Application"),
-                                 tr("Cannot read file %1:\n%2.")
-                                 .arg(QDir::toNativeSeparators(fileName), file.errorString()));
-            return;
-        }
+    if (maybeSave()) {
+        QString fileName = QFileDialog::getOpenFileName(this);
+        if (!fileName.isEmpty()) {
+            QFile file(fileName);
+            if (!file.open(QFile::ReadOnly | QFile::Text)) {
+                QMessageBox::warning(this, tr("Application"),
+                                     tr("Cannot read file %1:\n%2.")
+                                     .arg(QDir::toNativeSeparators(fileName), file.errorString()));
+                return;
+            }
 
-        QTextStream in(&file);
-        textEdit->setPlainText(in.readAll());
-        currentFile = fileName;
-        setWindowTitle(tr("%1 - Text Editor").arg(fileName));
+            QTextStream in(&file);
+            textEdit->setPlainText(in.readAll());
+            currentFile = fileName;
+            setWindowTitle(tr("%1 - Text Editor").arg(fileName));
+        }
+    }
+}
+
+void MainWindow::save()
+{
+    if (currentFile.isEmpty()) {
+        saveAs();
+    } else {
+        saveFile(currentFile);
     }
 }
 
@@ -87,4 +127,26 @@ void MainWindow::saveFile(const QString &fileName)
     out << textEdit->toPlainText();
     currentFile = fileName;
     setWindowTitle(tr("%1 - Text Editor").arg(fileName));
+    textEdit->document()->setModified(false);
+}
+
+bool MainWindow::maybeSave()
+{
+    if (!textEdit->document()->isModified())
+        return true;
+
+    const QMessageBox::StandardButton ret = QMessageBox::warning(this, tr("Application"),
+                               tr("The document has been modified.\n"
+                                  "Do you want to save your changes?"),
+                               QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+    switch (ret) {
+    case QMessageBox::Save:
+        save();
+        return true;
+    case QMessageBox::Cancel:
+        return false;
+    default:
+        break;
+    }
+    return true;
 }

@@ -12,11 +12,17 @@ public:
     ~MainWindow();
 
 private slots:
+    void newDocument();
     void open();
+    void save();
     void saveAs();
+
+protected:
+    void closeEvent(QCloseEvent *event) override;
 
 private:
     void createActions();
+    bool maybeSave();
     void saveFile(const QString &fileName);
 
     class QTextEdit *textEdit;
