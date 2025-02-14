@@ -8,6 +8,8 @@
 #include <QMessageBox>
 #include <QTextStream>
 #include <QCloseEvent>
+#include <QStatusBar>
+#include <QLabel>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -79,6 +81,13 @@ MainWindow::MainWindow(QWidget *parent)
     QMenu *formatMenu = menuBar()->addMenu(tr("F&ormat"));
     QMenu *viewMenu = menuBar()->addMenu(tr("&View"));
     QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
+
+    statusLabel = new QLabel(this);
+    statusLabel->setAlignment(Qt::AlignRight);
+    statusBar()->addPermanentWidget(statusLabel);
+    
+    connect(textEdit, &QTextEdit::cursorPositionChanged, this, &MainWindow::updateStatusBar);
+    updateStatusBar();
 }
 
 MainWindow::~MainWindow()
@@ -156,6 +165,14 @@ void MainWindow::saveFile(const QString &fileName)
     currentFile = fileName;
     setWindowTitle(tr("%1 - Text Editor").arg(fileName));
     textEdit->document()->setModified(false);
+}
+
+void MainWindow::updateStatusBar()
+{
+    QTextCursor cursor = textEdit->textCursor();
+    int line = cursor.blockNumber() + 1;
+    int col = cursor.columnNumber() + 1;
+    statusLabel->setText(tr("Ln %1, Col %2").arg(line).arg(col));
 }
 
 bool MainWindow::maybeSave()

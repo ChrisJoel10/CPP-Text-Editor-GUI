@@ -16,6 +16,7 @@ private slots:
     void open();
     void save();
     void saveAs();
+    void updateStatusBar();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -26,6 +27,7 @@ private:
     void saveFile(const QString &fileName);
 
     class QTextEdit *textEdit;
+    class QLabel *statusLabel;
     QString currentFile;
 };
 #endif // MAINWINDOW_H
