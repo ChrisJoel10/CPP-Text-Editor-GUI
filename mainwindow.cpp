@@ -48,6 +48,34 @@ MainWindow::MainWindow(QWidget *parent)
     fileMenu->addAction(exitAct);
 
     QMenu *editMenu = menuBar()->addMenu(tr("&Edit"));
+
+    QAction *undoAct = new QAction(tr("&Undo"), this);
+    undoAct->setShortcuts(QKeySequence::Undo);
+    connect(undoAct, &QAction::triggered, textEdit, &QTextEdit::undo);
+    editMenu->addAction(undoAct);
+
+    QAction *redoAct = new QAction(tr("&Redo"), this);
+    redoAct->setShortcuts(QKeySequence::Redo);
+    connect(redoAct, &QAction::triggered, textEdit, &QTextEdit::redo);
+    editMenu->addAction(redoAct);
+
+    editMenu->addSeparator();
+
+    QAction *cutAct = new QAction(tr("Cu&t"), this);
+    cutAct->setShortcuts(QKeySequence::Cut);
+    connect(cutAct, &QAction::triggered, textEdit, &QTextEdit::cut);
+    editMenu->addAction(cutAct);
+
+    QAction *copyAct = new QAction(tr("&Copy"), this);
+    copyAct->setShortcuts(QKeySequence::Copy);
+    connect(copyAct, &QAction::triggered, textEdit, &QTextEdit::copy);
+    editMenu->addAction(copyAct);
+
+    QAction *pasteAct = new QAction(tr("&Paste"), this);
+    pasteAct->setShortcuts(QKeySequence::Paste);
+    connect(pasteAct, &QAction::triggered, textEdit, &QTextEdit::paste);
+    editMenu->addAction(pasteAct);
+
     QMenu *formatMenu = menuBar()->addMenu(tr("F&ormat"));
     QMenu *viewMenu = menuBar()->addMenu(tr("&View"));
     QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
