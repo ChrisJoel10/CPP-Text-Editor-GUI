@@ -11,6 +11,8 @@ set(PROJECT_SOURCES
     main.cpp
     mainwindow.cpp
     mainwindow.h
+    finddialog.cpp
+    finddialog.h
 )
 
 add_executable(QtTextEditor ${PROJECT_SOURCES})

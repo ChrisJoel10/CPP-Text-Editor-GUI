@@ -17,6 +17,8 @@ private slots:
     void save();
     void saveAs();
     void updateStatusBar();
+    void showFindDialog();
+    void findNext(const QString &str, Qt::CaseSensitivity cs);
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -28,6 +30,7 @@ private:
 
     class QTextEdit *textEdit;
     class QLabel *statusLabel;
+    class FindDialog *findDialog;
     QString currentFile;
 };
 #endif // MAINWINDOW_H

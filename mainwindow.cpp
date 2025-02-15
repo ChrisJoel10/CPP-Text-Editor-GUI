@@ -10,6 +10,7 @@
 #include <QCloseEvent>
 #include <QStatusBar>
 #include <QLabel>
+#include "finddialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -78,6 +79,13 @@ MainWindow::MainWindow(QWidget *parent)
     connect(pasteAct, &QAction::triggered, textEdit, &QTextEdit::paste);
     editMenu->addAction(pasteAct);
 
+    editMenu->addSeparator();
+
+    QAction *findAct = new QAction(tr("&Find..."), this);
+    findAct->setShortcuts(QKeySequence::Find);
+    connect(findAct, &QAction::triggered, this, &MainWindow::showFindDialog);
+    editMenu->addAction(findAct);
+
     QMenu *formatMenu = menuBar()->addMenu(tr("F&ormat"));
     QMenu *viewMenu = menuBar()->addMenu(tr("&View"));
     QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
@@ -88,6 +96,9 @@ MainWindow::MainWindow(QWidget *parent)
     
     connect(textEdit, &QTextEdit::cursorPositionChanged, this, &MainWindow::updateStatusBar);
     updateStatusBar();
+
+    findDialog = new FindDialog(this);
+    connect(findDialog, &FindDialog::findNext, this, &MainWindow::findNext);
 }
 
 MainWindow::~MainWindow()
@@ -173,6 +184,22 @@ void MainWindow::updateStatusBar()
     int line = cursor.blockNumber() + 1;
     int col = cursor.columnNumber() + 1;
     statusLabel->setText(tr("Ln %1, Col %2").arg(line).arg(col));
+}
+
+void MainWindow::showFindDialog()
+{
+    findDialog->show();
+    findDialog->activateWindow();
+}
+
+void MainWindow::findNext(const QString &str, Qt::CaseSensitivity cs)
+{
+    bool found = textEdit->find(str, (cs == Qt::CaseSensitive ? QTextDocument::FindCaseSensitively : QTextDocument::FindFlags()));
+
+    if (!found) {
+        QMessageBox::information(this, tr("Find"),
+                                 tr("Cannot find \"%1\"").arg(str));
+    }
 }
 
 bool MainWindow::maybeSave()
