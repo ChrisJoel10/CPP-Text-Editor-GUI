@@ -19,6 +19,8 @@ private slots:
     void updateStatusBar();
     void showFindDialog();
     void findNext(const QString &str, Qt::CaseSensitivity cs);
+    void selectFont();
+    void setWordWrap(bool state);
 
 protected:
     void closeEvent(QCloseEvent *event) override;

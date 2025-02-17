@@ -10,6 +10,7 @@
 #include <QCloseEvent>
 #include <QStatusBar>
 #include <QLabel>
+#include <QFontDialog>
 #include "finddialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
@@ -87,6 +88,17 @@ MainWindow::MainWindow(QWidget *parent)
     editMenu->addAction(findAct);
 
     QMenu *formatMenu = menuBar()->addMenu(tr("F&ormat"));
+
+    QAction *fontAct = new QAction(tr("&Font..."), this);
+    connect(fontAct, &QAction::triggered, this, &MainWindow::selectFont);
+    formatMenu->addAction(fontAct);
+
+    QAction *wordWrapAct = new QAction(tr("&Word Wrap"), this);
+    wordWrapAct->setCheckable(true);
+    wordWrapAct->setChecked(true);
+    connect(wordWrapAct, &QAction::toggled, this, &MainWindow::setWordWrap);
+    formatMenu->addAction(wordWrapAct);
+
     QMenu *viewMenu = menuBar()->addMenu(tr("&View"));
     QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
 
@@ -200,6 +212,20 @@ void MainWindow::findNext(const QString &str, Qt::CaseSensitivity cs)
         QMessageBox::information(this, tr("Find"),
                                  tr("Cannot find \"%1\"").arg(str));
     }
+}
+
+void MainWindow::selectFont()
+{
+    bool ok;
+    QFont font = QFontDialog::getFont(&ok, textEdit->font(), this);
+    if (ok) {
+        textEdit->setFont(font);
+    }
+}
+
+void MainWindow::setWordWrap(bool state)
+{
+    textEdit->setLineWrapMode(state ? QTextEdit::WidgetWidth : QTextEdit::NoWrap);
 }
 
 bool MainWindow::maybeSave()
