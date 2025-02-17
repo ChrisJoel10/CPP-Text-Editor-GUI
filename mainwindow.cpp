@@ -100,7 +100,15 @@ MainWindow::MainWindow(QWidget *parent)
     formatMenu->addAction(wordWrapAct);
 
     QMenu *viewMenu = menuBar()->addMenu(tr("&View"));
+    
     QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
+    QAction *aboutAct = new QAction(tr("&About"), this);
+    connect(aboutAct, &QAction::triggered, this, &MainWindow::about);
+    helpMenu->addAction(aboutAct);
+
+    QAction *aboutQtAct = new QAction(tr("About &Qt"), this);
+    connect(aboutQtAct, &QAction::triggered, qApp, &QApplication::aboutQt);
+    helpMenu->addAction(aboutQtAct);
 
     statusLabel = new QLabel(this);
     statusLabel->setAlignment(Qt::AlignRight);
@@ -226,6 +234,13 @@ void MainWindow::selectFont()
 void MainWindow::setWordWrap(bool state)
 {
     textEdit->setLineWrapMode(state ? QTextEdit::WidgetWidth : QTextEdit::NoWrap);
+}
+
+void MainWindow::about()
+{
+    QMessageBox::about(this, tr("About Text Editor"),
+            tr("The <b>Text Editor</b> example demonstrates how to "
+               "code a modern text editor using Qt."));
 }
 
 bool MainWindow::maybeSave()

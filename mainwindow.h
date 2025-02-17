@@ -21,6 +21,7 @@ private slots:
     void findNext(const QString &str, Qt::CaseSensitivity cs);
     void selectFont();
     void setWordWrap(bool state);
+    void about();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
