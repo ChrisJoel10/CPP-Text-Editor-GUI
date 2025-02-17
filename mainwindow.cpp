@@ -11,6 +11,7 @@
 #include <QStatusBar>
 #include <QLabel>
 #include <QFontDialog>
+#include <QApplication>
 #include "finddialog.h"
 
 MainWindow::MainWindow(QWidget *parent)
